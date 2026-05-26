@@ -41,10 +41,9 @@ function preload() {
     this.load.image('keju', 'assets/keju.png');
     this.load.image('meat', 'assets/meat.png');
     this.load.image('paha', 'assets/paha.png');
-    this.load.image('susu', 'assets/susu.png');
     this.load.spritesheet('cikung', 'assets/cikung.png', {
-        frameWidth: 256,
-        frameHeight: 256
+        frameWidth: 300,
+        frameHeight: 300
     });
     this.load.audio('eat', 'assets/eat.mp3');
     this.load.audio('go', 'assets/go.mp3');
@@ -180,7 +179,7 @@ function spawnFood() {
     const screenW = this.cameras.main.width;
     const x = Phaser.Math.Between(50, screenW - 50);
 
-    const options = ['ayam', 'keju', 'meat', 'paha', 'susu', 'telur'];
+    const options = ['ayam', 'keju', 'meat', 'paha', 'telur'];
     const selected = Phaser.Math.RND.pick(options);
 
     let foodItem = foods.create(x, -50, selected);

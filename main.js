@@ -36,11 +36,23 @@ let goSound;
 
 function preload() {
     this.load.image('background', 'assets/background.png');
+    
     this.load.image('telur', 'assets/telur.png');
     this.load.image('ayam', 'assets/ayam.png');
     this.load.image('keju', 'assets/keju.png');
     this.load.image('meat', 'assets/meat.png');
-    this.load.image('paha', 'assets/paha.png');
+
+    this.load.image('apel', 'assets/apel.png');
+    this.load.image('yemangka', 'assets/yemangka.png');
+    this.load.image('brokoli', 'assets/brokoli.png');
+    this.load.image('teyul yebus', 'assets/teyul yebus.png');
+    this.load.image('udng', 'assets/udng.png');
+
+    this.load.image('bsk', 'assets/bsk.png');
+    this.load.image('glskc', 'assets/glskc.png');
+    this.load.image('klng', 'assets/klng.png');
+    this.load.image('psng', 'assets/psng.png');
+
     this.load.spritesheet('cikung', 'assets/cikung.png', {
         frameWidth: 300,
         frameHeight: 300
@@ -144,7 +156,7 @@ function setupGame() {
         loop: true
     });
 
-    this.physics.add.overlap(player, foods, handleCatch, null, this);
+    this.physics.add.overlap(player, foods, handleOverlap, null, this);
 
     this.input.on('pointermove', function (pointer) {
         if (!gameStarted || isGameOver) return;
@@ -167,8 +179,12 @@ function update() {
 
     foods.children.iterate((item) => {
         if (item && item.y > screenH) {
+            let isTrash = item.getData('isTrash');
             item.destroy();
-            handleMiss.call(this);
+            
+            if (!isTrash) {
+                handleMiss.call(this);
+            }
         }
     });
 }
@@ -179,27 +195,45 @@ function spawnFood() {
     const screenW = this.cameras.main.width;
     const x = Phaser.Math.Between(50, screenW - 50);
 
-    const options = ['ayam', 'keju', 'meat', 'paha', 'telur'];
+    const options = [
+        'ayam', 'keju', 'meat', 'telur', 
+        'apel', 'yemangka', 'brokoli', 'teyul yebus', 'udng',
+        'bsk', 'glskc', 'klng', 'psng'
+    ];
     const selected = Phaser.Math.RND.pick(options);
 
     let foodItem = foods.create(x, -50, selected);
-    foodItem.setDisplaySize(80, 80);
+    foodItem.setDisplaySize(55, 55);
     foodItem.setVelocityY(250 + (score * 1.5));
+
+    const trashItems = ['bsk', 'glskc', 'klng', 'psng'];
+    if (trashItems.includes(selected)) {
+        foodItem.setData('isTrash', true);
+    } else {
+        foodItem.setData('isTrash', false);
+    }
 }
 
-function handleCatch(player, food) {
-    food.destroy();
-    score += 10;
-    scoreText.setText('Skor : ' + score);
-    eatSound.play();
+function handleOverlap(player, item) {
+    let isTrash = item.getData('isTrash');
+    item.destroy();
 
     player.setFrame(1);
-
     this.time.delayedCall(200, () => {
-        if (!isGameOver) {
-            player.setFrame(0);
-        }
+        if (!isGameOver) player.setFrame(0);
     });
+
+    if (isTrash) {
+        handleMiss.call(this);
+        player.setTint(0xff3333);
+        this.time.delayedCall(200, () => {
+            if (!isGameOver) player.clearTint();
+        });
+    } else {
+        score += 10;
+        scoreText.setText('Skor : ' + score);
+        eatSound.play();
+    }
 }
 
 function handleMiss() {
@@ -215,10 +249,11 @@ function handleMiss() {
         const screenW = this.cameras.main.width;
         const screenH = this.cameras.main.height;
 
-        let highScore = localStorage.getItem('highScore') || 0;
+        let deviceKey = 'highScore_' + screenW + 'x' + screenH;
+        let highScore = localStorage.getItem(deviceKey) || 0;
         if (score > highScore) {
             highScore = score;
-            localStorage.setItem('highScore', highScore);
+            localStorage.setItem(deviceKey, highScore);
         }
 
         this.add.rectangle(screenW / 2, screenH / 2, screenW, screenH, 0x000000, 0.4).setDepth(20);

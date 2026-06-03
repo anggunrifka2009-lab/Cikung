@@ -84,7 +84,7 @@ function create() {
         strokeThickness: 6
     }).setOrigin(0.5);
 
-    const descText = this.add.text(0, 5, 'Tangkap semua makanan\njangan sampai jatuh!', {
+    const descText = this.add.text(0, 5, 'Bantu Cikung menangkap makanan\nhindari sampah yang jatuh!', {
         fontSize: '24px',
         align: 'center',
         color: '#ffffff',
